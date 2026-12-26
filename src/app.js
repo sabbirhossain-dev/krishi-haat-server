@@ -6,6 +6,8 @@ import { env } from './config/env.js';
 import { auth } from './config/auth.js';
 import { User } from './modules/user/user.model.js';
 import { userRouter, adminUserRouter } from './modules/user/user.route.js';
+import { cropRouter } from './modules/crop/crop.route.js';
+import { batchRouter, adminBatchRouter } from './modules/batch/batch.route.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -87,6 +89,9 @@ app.get('/api/jwt', async (req, res, next) => {
 // Feature routes
 app.use('/api/users', userRouter);
 app.use('/api/admin/users', adminUserRouter);
+app.use('/api/crops', cropRouter);
+app.use('/api/batches', batchRouter);
+app.use('/api/admin/batches', adminBatchRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
