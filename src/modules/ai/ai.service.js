@@ -1,0 +1,73 @@
+import { GoogleGenAI } from '@google/genai';
+import { env } from '../../config/env.js';
+import { Batch } from '../batch/batch.model.js';
+import { Crop } from '../crop/crop.model.js';
+
+function getGeminiClient() {
+  if (!env.geminiApiKey || env.geminiApiKey === 'your_gemini_api_key') {
+    const err = new Error('Gemini AI is not configured on the server');
+    err.statusCode = 503;
+    throw err;
+  }
+  return new GoogleGenAI({ apiKey: env.geminiApiKey });
+}
+
+export async function askHarvestAssistant(prompt) {
+  if (!prompt || !String(prompt).trim()) {
+    const err = new Error('Please enter a question for the Harvest Assistant');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const [openBatches, activeCrops] = await Promise.all([
+    Batch.find({ status: 'open', availableKg: { $gt: 0 } })
+      .sort({ harvestDate: 1 })
+      .limit(20)
+      .select('title cropName category district harvestDate availableKg pricePerKg minOrderKg deliveryCharge farmName')
+      .lean(),
+    Crop.find({ isActive: true }).select('name category season').lean(),
+  ]);
+
+  const contextData = {
+    availableBatches: openBatches.map((b) => ({
+      id: b._id,
+      title: b.title,
+      crop: b.cropName,
+      category: b.category,
+      district: b.district,
+      harvestDate: new Date(b.harvestDate).toISOString().split('T')[0],
+      availableKg: b.availableKg,
+      pricePerKgBDT: b.pricePerKg,
+      minOrderKg: b.minOrderKg,
+      deliveryChargeBDT: b.deliveryCharge,
+      farmName: b.farmName,
+    })),
+    activeCrops,
+  };
+
+  const ai = getGeminiClient();
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: `Platform live inventory data (JSON):\n${JSON.stringify(contextData)}\n\nBuyer Question: ${String(prompt).trim()}`,
+      config: {
+        systemInstruction:
+          'You are KrishiHaat Harvest Assistant, a friendly and helpful Bangladeshi farm-to-home produce advisor. ' +
+          'Answer the buyer concisely using ONLY the live KrishiHaat batches and crops provided in the context. ' +
+          'When recommending batches, mention the batch title, farm name, district, price per kg (BDT), available kg, and expected harvest date. ' +
+          'If no matching batch is available right now, politely let the buyer know and suggest closely related available crops. Stay strictly on topic about KrishiHaat and Bangladeshi agricultural produce.',
+      },
+    });
+
+    return {
+      reply: response.text || 'Sorry, I could not generate a response right now.',
+    };
+  } catch (error) {
+    const err = new Error(
+      'The AI assistant is temporarily busy or reached its free-tier limit. Please try again in a moment.'
+    );
+    err.statusCode = 503;
+    throw err;
+  }
+}

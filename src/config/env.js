@@ -18,8 +18,6 @@ export const env = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
-  sslcStoreId: process.env.SSLC_STORE_ID || '',
-  sslcStorePass: process.env.SSLC_STORE_PASS || '',
-  sslcIsLive: process.env.SSLC_IS_LIVE === 'true',
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
 };

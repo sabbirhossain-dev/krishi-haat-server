@@ -8,6 +8,9 @@ import { User } from './modules/user/user.model.js';
 import { userRouter, adminUserRouter } from './modules/user/user.route.js';
 import { cropRouter } from './modules/crop/crop.route.js';
 import { batchRouter, adminBatchRouter } from './modules/batch/batch.route.js';
+import { orderRouter } from './modules/order/order.route.js';
+import { paymentRouter, adminPaymentRouter } from './modules/payment/payment.route.js';
+import { aiRouter } from './modules/ai/ai.route.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -92,6 +95,11 @@ app.use('/api/admin/users', adminUserRouter);
 app.use('/api/crops', cropRouter);
 app.use('/api/batches', batchRouter);
 app.use('/api/admin/batches', adminBatchRouter);
+app.use('/api/orders', orderRouter);
+app.use('/api/payment', paymentRouter);
+app.use('/api/payments', paymentRouter);
+app.use('/api/admin/payments', adminPaymentRouter);
+app.use('/api/ai', aiRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
