@@ -1,0 +1,94 @@
+import express from 'express';
+import cors from 'cors';
+import jwt from 'jsonwebtoken';
+import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
+import { env } from './config/env.js';
+import { auth } from './config/auth.js';
+import { User } from './modules/user/user.model.js';
+import { userRouter, adminUserRouter } from './modules/user/user.route.js';
+import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+
+const app = express();
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || env.allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+// BetterAuth handler must be mounted before express.json()
+app.all('/api/auth/*', toNodeHandler(auth));
+
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// Health check
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'KrishiHaat API Server is running',
+  });
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Issue JWT from active BetterAuth session
+app.get('/api/jwt', async (req, res, next) => {
+  try {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers),
+    });
+
+    if (!session?.user?.email) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized: No active session',
+      });
+    }
+
+    const dbUser = await User.findOne({ email: session.user.email.toLowerCase() }).lean();
+    if (!dbUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        id: dbUser._id.toString(),
+        email: dbUser.email,
+        role: dbUser.role,
+      },
+      env.jwtSecret,
+      { expiresIn: env.jwtExpiresIn }
+    );
+
+    res.json({
+      success: true,
+      token,
+      user: dbUser,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Feature routes
+app.use('/api/users', userRouter);
+app.use('/api/admin/users', adminUserRouter);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export default app;
