@@ -11,6 +11,11 @@ import { batchRouter, adminBatchRouter } from './modules/batch/batch.route.js';
 import { orderRouter } from './modules/order/order.route.js';
 import { paymentRouter, adminPaymentRouter } from './modules/payment/payment.route.js';
 import { aiRouter } from './modules/ai/ai.route.js';
+import {
+  userStatsRouter,
+  operatorStatsRouter,
+  adminStatsRouter,
+} from './modules/stats/stats.route.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -100,6 +105,9 @@ app.use('/api/payment', paymentRouter);
 app.use('/api/payments', paymentRouter);
 app.use('/api/admin/payments', adminPaymentRouter);
 app.use('/api/ai', aiRouter);
+app.use('/api/user/stats', userStatsRouter);
+app.use('/api/operator/stats', operatorStatsRouter);
+app.use('/api/admin/stats', adminStatsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
