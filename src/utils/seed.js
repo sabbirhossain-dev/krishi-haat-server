@@ -126,7 +126,7 @@ async function seed() {
       {
         name: 'Bombai Lychee',
         category: 'Fruit',
-        image: 'https://images.unsplash.com/photo-1591616455264-b5e7f6d6c3e9?w=800&q=80',
+        image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=800&q=80',
         season: 'May to June',
         description: 'Juicy Dinajpur Bombai lychees handpicked at peak sweetness.',
         isActive: true,
@@ -166,7 +166,7 @@ async function seed() {
       {
         name: 'Bitter Gourd & Winter Veg',
         category: 'Vegetable',
-        image: 'https://images.unsplash.com/photo-1566385101042-1a0aa0c12e8c?w=800&q=80',
+        image: 'https://images.unsplash.com/photo-1557844352-761f2565b576?w=800&q=80',
         season: 'November to February',
         description: 'Pesticide-free seasonal farm vegetables harvested at dawn.',
         isActive: true,
