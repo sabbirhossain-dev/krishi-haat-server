@@ -17,6 +17,7 @@ import {
   adminStatsRouter,
 } from './modules/stats/stats.route.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import { requestLogger } from './middlewares/requestLogger.js';
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.all('/api/auth/*', toNodeHandler(auth));
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use(requestLogger);
 
 // Health check
 app.get('/', (req, res) => {
