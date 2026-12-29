@@ -1,5 +1,6 @@
-import { Crop } from './crop.model.js';
+import { Crop, CROP_CATEGORIES } from './crop.model.js';
 import { Batch } from '../batch/batch.model.js';
+import { createHttpError } from '../../utils/validators.js';
 
 export async function listCrops({ activeOnly = false } = {}) {
   const query = activeOnly ? { isActive: true } : {};
@@ -7,6 +8,9 @@ export async function listCrops({ activeOnly = false } = {}) {
 }
 
 export async function createCrop(payload) {
+  if (!payload.name?.trim() || !CROP_CATEGORIES.includes(payload.category)) {
+    throw createHttpError('Valid crop name and category are required', 400);
+  }
   const crop = await Crop.create({
     name: payload.name,
     category: payload.category,
