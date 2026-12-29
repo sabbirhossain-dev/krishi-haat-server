@@ -1,6 +1,12 @@
 import { Batch } from './batch.model.js';
 import { Crop } from '../crop/crop.model.js';
 import { Order } from '../order/order.model.js';
+import {
+  assertFutureDate,
+  assertNonNegativeNumber,
+  assertPositiveNumber,
+  createHttpError,
+} from '../../utils/validators.js';
 
 export async function listBatches({
   search = '',
@@ -83,39 +89,21 @@ export async function getBatchById(id) {
 export async function createBatch(operatorUser, payload) {
   const crop = await Crop.findById(payload.cropId).lean();
   if (!crop) {
-    const err = new Error('Selected crop not found');
-    err.statusCode = 404;
-    throw err;
+    throw createHttpError('Selected crop not found', 404);
   }
 
   if (!crop.isActive) {
-    const err = new Error('Cannot create a batch for an inactive crop');
-    err.statusCode = 400;
-    throw err;
+    throw createHttpError('Cannot create a batch for an inactive crop', 400);
   }
 
-  const harvestDate = new Date(payload.harvestDate);
-  if (Number.isNaN(harvestDate.getTime()) || harvestDate <= new Date()) {
-    const err = new Error('Harvest date must be a valid future date');
-    err.statusCode = 400;
-    throw err;
-  }
-
-  const totalKg = Number(payload.totalKg);
-  const pricePerKg = Number(payload.pricePerKg);
-  const minOrderKg = Number(payload.minOrderKg);
-  const deliveryCharge = Number(payload.deliveryCharge);
-
-  if (totalKg <= 0 || pricePerKg <= 0 || minOrderKg <= 0 || deliveryCharge < 0) {
-    const err = new Error('Quantities and prices must be positive numbers');
-    err.statusCode = 400;
-    throw err;
-  }
+  const harvestDate = assertFutureDate(payload.harvestDate, 'Harvest date');
+  const totalKg = assertPositiveNumber(payload.totalKg, 'Total kg');
+  const pricePerKg = assertPositiveNumber(payload.pricePerKg, 'Price per kg');
+  const minOrderKg = assertPositiveNumber(payload.minOrderKg, 'Minimum order kg');
+  const deliveryCharge = assertNonNegativeNumber(payload.deliveryCharge, 'Delivery charge');
 
   if (minOrderKg > totalKg) {
-    const err = new Error('Minimum order kg cannot exceed total kg');
-    err.statusCode = 400;
-    throw err;
+    throw createHttpError('Minimum order kg cannot exceed total kg', 400);
   }
 
   const batch = await Batch.create({
