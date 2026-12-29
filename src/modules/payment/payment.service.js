@@ -46,7 +46,6 @@ export async function createStripeCheckoutSession({ order, batch, buyerEmail }) 
 
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
-    payment_method_types: ['card'],
     customer_email: buyerEmail,
     line_items: lineItems,
     metadata: {
