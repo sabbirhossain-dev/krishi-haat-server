@@ -57,7 +57,10 @@ export async function listBatches({
   ]);
 
   return {
-    batches,
+    batches: batches.map((b) => ({
+      ...b,
+      soldKg: Math.max(0, b.totalKg - b.availableKg),
+    })),
     total,
     page: safePage,
     totalPages: Math.ceil(total / safeLimit) || 1,
@@ -71,7 +74,10 @@ export async function getBatchById(id) {
     err.statusCode = 404;
     throw err;
   }
-  return batch;
+  return {
+    ...batch,
+    soldKg: Math.max(0, batch.totalKg - batch.availableKg),
+  };
 }
 
 export async function createBatch(operatorUser, payload) {
