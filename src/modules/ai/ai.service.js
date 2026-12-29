@@ -49,7 +49,7 @@ export async function askHarvestAssistant(prompt) {
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: `Platform live inventory data (JSON):\n${JSON.stringify(contextData)}\n\nBuyer Question: ${String(prompt).trim()}`,
       config: {
         systemInstruction:
@@ -83,7 +83,7 @@ export async function generateBatchDescription({ cropName, district, keywords })
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: `Write a concise, trustworthy 2-3 sentence harvest batch description for a Bangladeshi farm pre-order listing.\nCrop: ${cropName}\nDistrict: ${district}\nHighlights: ${keywords || 'freshly harvested, chemical-free, farm-to-home packaging'}`,
       config: {
         systemInstruction:
