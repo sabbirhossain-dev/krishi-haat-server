@@ -25,3 +25,11 @@ npm run dev
 
 ## Installed Packages
 `express`, `mongoose`, `mongodb`, `better-auth`, `jsonwebtoken`, `cors`, `dotenv`, `stripe`, `@google/genai`
+
+## API Endpoints Overview
+- **Auth & JWT:** `/api/auth/*`, `GET /api/jwt`
+- **Crops:** `GET /api/crops`, `POST/PATCH/DELETE /api/crops` (Admin)
+- **Batches:** `GET /api/batches` (Search, Filter, Sort, Pagination), `GET /api/batches/:id`, Operator CRUD & Status Workflow
+- **Orders & Stripe Payment:** `POST /api/orders`, `GET /api/orders/my`, `GET /api/payment/success`, `GET /api/payment/cancel`, `GET /api/payments/my`
+- **AI (Gemini):** `POST /api/ai/assistant` (Buyer), `POST /api/ai/describe-batch` (Verified Operator)
+- **Stats (Aggregation):** `GET /api/user/stats`, `GET /api/operator/stats`, `GET /api/admin/stats`
