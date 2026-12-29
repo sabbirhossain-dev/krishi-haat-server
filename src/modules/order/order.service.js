@@ -2,28 +2,27 @@ import { Batch } from '../batch/batch.model.js';
 import { Order } from './order.model.js';
 import { generateTranId } from '../../utils/generateTranId.js';
 import { createStripeCheckoutSession } from '../payment/payment.service.js';
+import { createHttpError } from '../../utils/validators.js';
 
 export async function createPreOrder(buyerUser, payload) {
   const { batchId, quantityKg, buyerPhone, deliveryAddress, deliveryDistrict } = payload;
 
   if (!batchId || !buyerPhone || !deliveryAddress || !deliveryDistrict) {
-    const err = new Error('All delivery details and batchId are required');
-    err.statusCode = 400;
-    throw err;
+    throw createHttpError('All delivery details and batchId are required', 400);
   }
 
   const qty = Number(quantityKg);
   if (!Number.isInteger(qty) || qty <= 0) {
-    const err = new Error('Quantity must be a positive whole number');
-    err.statusCode = 400;
-    throw err;
+    throw createHttpError('Quantity must be a positive whole number', 400);
   }
 
   const batch = await Batch.findById(batchId).lean();
   if (!batch) {
-    const err = new Error('Harvest batch not found');
-    err.statusCode = 404;
-    throw err;
+    throw createHttpError('Harvest batch not found', 404);
+  }
+
+  if (batch.operatorEmail === buyerUser.email.toLowerCase()) {
+    throw createHttpError('Operators cannot pre-order their own harvest batch', 403);
   }
 
   if (batch.status !== 'open') {
