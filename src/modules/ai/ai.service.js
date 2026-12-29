@@ -71,3 +71,34 @@ export async function askHarvestAssistant(prompt) {
     throw err;
   }
 }
+
+export async function generateBatchDescription({ cropName, district, keywords }) {
+  if (!cropName || !district) {
+    const err = new Error('Crop name and district are required');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const ai = getGeminiClient();
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: `Write a concise, trustworthy 2-3 sentence harvest batch description for a Bangladeshi farm pre-order listing.\nCrop: ${cropName}\nDistrict: ${district}\nHighlights: ${keywords || 'freshly harvested, chemical-free, farm-to-home packaging'}`,
+      config: {
+        systemInstruction:
+          'You write clear, honest agricultural product descriptions for Bangladeshi farmer cooperatives on KrishiHaat. Keep it under 60 words and avoid exaggerated claims.',
+      },
+    });
+
+    return {
+      description: response.text?.trim() || '',
+    };
+  } catch (error) {
+    const err = new Error(
+      'Unable to generate batch description right now. Please write it manually or try again.'
+    );
+    err.statusCode = 503;
+    throw err;
+  }
+}
