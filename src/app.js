@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import { env } from './config/env.js';
 import { auth } from './config/auth.js';
@@ -31,7 +32,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-session-token'],
   })
 );
 
@@ -54,25 +55,32 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Issue JWT from active BetterAuth session
+// Issue JWT from active BetterAuth session (cookie or x-session-token fallback for incognito)
 app.get('/api/jwt', async (req, res, next) => {
   try {
+    let dbUser = null;
+
     const session = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),
     });
 
-    if (!session?.user?.email) {
+    if (session?.user?.email) {
+      dbUser = await User.findOne({ email: session.user.email.toLowerCase() }).lean();
+    } else if (req.headers['x-session-token']) {
+      const sessionToken = String(req.headers['x-session-token']).trim();
+      const sessionDoc = await mongoose.connection.db
+        .collection('session')
+        .findOne({ token: sessionToken, expiresAt: { $gt: new Date() } });
+
+      if (sessionDoc?.userId) {
+        dbUser = await User.findById(sessionDoc.userId).lean();
+      }
+    }
+
+    if (!dbUser) {
       return res.status(401).json({
         success: false,
         message: 'Unauthorized: No active session',
-      });
-    }
-
-    const dbUser = await User.findOne({ email: session.user.email.toLowerCase() }).lean();
-    if (!dbUser) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
       });
     }
 
