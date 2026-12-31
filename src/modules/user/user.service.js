@@ -59,3 +59,45 @@ export async function toggleOperatorVerification(userId, isVerified) {
   await user.save();
   return user.toObject();
 }
+
+export async function adminUpdateUser(userId, payload) {
+  const user = await User.findById(userId);
+  if (!user) {
+    const err = new Error('User not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (payload.name !== undefined) user.name = String(payload.name).trim();
+  if (payload.phone !== undefined) user.phone = String(payload.phone).trim();
+  if (payload.district !== undefined) user.district = String(payload.district).trim();
+  if (payload.address !== undefined) user.address = String(payload.address).trim();
+  if (payload.farmName !== undefined) user.farmName = String(payload.farmName).trim();
+  if (payload.role && ['user', 'operator', 'admin'].includes(payload.role)) {
+    user.role = payload.role;
+  }
+  if (typeof payload.isVerified === 'boolean') {
+    user.isVerified = payload.isVerified;
+  }
+
+  await user.save();
+  return user.toObject();
+}
+
+export async function adminDeleteUser(userId, currentAdminEmail) {
+  const user = await User.findById(userId);
+  if (!user) {
+    const err = new Error('User not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (user.email.toLowerCase() === currentAdminEmail.toLowerCase()) {
+    const err = new Error('You cannot delete your own admin account');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  await User.findByIdAndDelete(userId);
+  return { deletedId: userId };
+}

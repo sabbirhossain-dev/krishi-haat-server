@@ -11,3 +11,5 @@ userRouter.patch('/profile', verifyToken, userController.updateProfile);
 
 adminUserRouter.get('/', verifyToken, verifyAdmin, userController.getAllUsers);
 adminUserRouter.patch('/:id/verify', verifyToken, verifyAdmin, userController.verifyOperator);
+adminUserRouter.patch('/:id', verifyToken, verifyAdmin, userController.adminUpdateUser);
+adminUserRouter.delete('/:id', verifyToken, verifyAdmin, userController.adminDeleteUser);

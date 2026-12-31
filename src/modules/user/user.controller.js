@@ -49,3 +49,29 @@ export async function verifyOperator(req, res, next) {
     next(error);
   }
 }
+
+export async function adminUpdateUser(req, res, next) {
+  try {
+    const updated = await userService.adminUpdateUser(req.params.id, req.body);
+    res.json({
+      success: true,
+      message: 'User updated successfully',
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function adminDeleteUser(req, res, next) {
+  try {
+    const result = await userService.adminDeleteUser(req.params.id, req.user.email);
+    res.json({
+      success: true,
+      message: 'User deleted successfully',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
